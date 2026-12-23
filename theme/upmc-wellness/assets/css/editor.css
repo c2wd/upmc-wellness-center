@@ -1,3 +1,4 @@
 /* Editor only: scroll-driven sections are shown stacked and static. */
 .hero { min-height: 640px; }
+.hero__title { visibility: visible !important; }
 .site-header { position: static; background: var(--wp--preset--color--plum); }

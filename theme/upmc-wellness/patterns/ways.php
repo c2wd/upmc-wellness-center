@@ -14,7 +14,7 @@
 <!-- wp:group {"className":"ways__panels"} -->
 <div class="wp-block-group ways__panels"><!-- wp:group {"className":"way"} -->
 <div class="wp-block-group way"><!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"way__photo"} -->
-<figure class="wp-block-image size-full way__photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/personal-training.webp' ) ); ?>" alt="A trainer coaching a member on a rowing machine"/></figure>
+<figure class="wp-block-image size-full way__photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/training-detail.webp' ) ); ?>" alt="Close view of a member using a rowing machine"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:group {"className":"way__copy"} -->
@@ -30,7 +30,7 @@
 
 <!-- wp:group {"className":"way"} -->
 <div class="wp-block-group way"><!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"way__photo"} -->
-<figure class="wp-block-image size-full way__photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/youth-swim.webp' ) ); ?>" alt="Children in goggles swimming underwater"/></figure>
+<figure class="wp-block-image size-full way__photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/youth.webp' ) ); ?>" alt="A group of smiling children leaning in together"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:group {"className":"way__copy"} -->

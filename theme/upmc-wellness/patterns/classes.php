@@ -27,8 +27,8 @@
 
 <!-- wp:group {"className":"classes__stage"} -->
 <div class="wp-block-group classes__stage"><!-- wp:group {"className":"class-panel class-panel--aquatics"} -->
-<div class="wp-block-group class-panel class-panel--aquatics"><!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"class-panel__photo"} -->
-<figure class="wp-block-image size-full class-panel__photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/aquatics.webp' ) ); ?>" alt="Smiling women exercising with foam noodles in the pool"/></figure>
+<div class="wp-block-group class-panel class-panel--aquatics"><!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"class-panel__photo focus-right"} -->
+<figure class="wp-block-image size-full class-panel__photo focus-right"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/aquatics.webp' ) ); ?>" alt="Smiling women exercising with foam noodles in the pool"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:group {"className":"class-panel__copy"} -->
@@ -49,8 +49,8 @@
 <!-- /wp:group -->
 
 <!-- wp:group {"className":"class-panel class-panel--group-exercise"} -->
-<div class="wp-block-group class-panel class-panel--group-exercise"><!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"class-panel__photo"} -->
-<figure class="wp-block-image size-full class-panel__photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/group-exercise.webp' ) ); ?>" alt="An instructor talking with a class on the turf training area"/></figure>
+<div class="wp-block-group class-panel class-panel--group-exercise"><!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"class-panel__photo focus-right"} -->
+<figure class="wp-block-image size-full class-panel__photo focus-right"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/group-exercise.webp' ) ); ?>" alt="An instructor talking with a class on the turf training area"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:group {"className":"class-panel__copy"} -->
@@ -93,8 +93,8 @@
 <!-- /wp:group -->
 
 <!-- wp:group {"className":"class-panel class-panel--pilates"} -->
-<div class="wp-block-group class-panel class-panel--pilates"><!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"class-panel__photo"} -->
-<figure class="wp-block-image size-full class-panel__photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/pilates.webp' ) ); ?>" alt="An instructor guiding a member on a Pilates reformer"/></figure>
+<div class="wp-block-group class-panel class-panel--pilates"><!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"class-panel__photo focus-left"} -->
+<figure class="wp-block-image size-full class-panel__photo focus-left"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/pilates.webp' ) ); ?>" alt="An instructor guiding a member on a Pilates reformer"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:group {"className":"class-panel__copy"} -->

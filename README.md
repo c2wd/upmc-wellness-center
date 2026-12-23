@@ -19,12 +19,13 @@ Every push to `main` deploys `dist/` to Pages. The preview is marked `noindex` s
 - `theme/upmc-wellness/templates/`, `parts/`: block templates, header and footer.
 - `theme/upmc-wellness/theme.json`: brand colors and fonts.
 - `theme/upmc-wellness/assets/css/main.css`: all styles.
-- `src/`: scripts. `shapes.js` holds the line shapes, `sculpture.js` the Three.js renderer, `main.js` the GSAP timelines, `site.js` the header and opening hours.
+- `src/`: scripts. `water.js` is the Three.js photo effect, `main.js` the GSAP timelines, `site.js` the header and opening hours.
 - `scripts/build.mjs`: bundles scripts and renders the front-page template to static HTML. It supports static core blocks plus navigation, patterns and template parts; another dynamic block needs a renderer there.
 
 ## Behavior to know about
 
 - "Open now" and the highlighted row read the hours table in the Visit section, in Eastern time. Change the table and both follow. Holiday hours are in `holiday()` in `src/site.js`.
+- The water effect uses the photos already in the Hero and Classes blocks, so replacing an image in the editor is enough. Add the class `focus-left` or `focus-right` to an image to control cropping. If photos are served from another domain (a CDN), it must allow cross-origin requests; otherwise the plain photos show.
 - With reduced motion on, or without WebGL or JavaScript, the classes are plain stacked panels and all content is visible.
 
 ## Moving to WordPress

@@ -87,22 +87,33 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 /* Hero */
-.hero { position: relative; display: flex; align-items: flex-end; min-height: 100svh; padding: 160px var(--gutter) clamp(120px, 20vh, 210px); background: var(--plum); color: #fff; overflow: clip; }
-.sculpture { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero__copy { position: relative; width: min(100%, 60vw); }
-.hero__title { margin: 0 0 .42em; font-size: clamp(2.75rem, min(7vw, 12.5vh), 7.25rem); font-weight: 800; line-height: .98; letter-spacing: -.045em; }
+.hero { position: relative; display: flex; align-items: flex-end; min-height: 100svh; padding: 160px var(--gutter) clamp(64px, 11vh, 120px); background: var(--plum); color: #fff; overflow: clip; }
+.water { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Which part of a photo survives cropping; the water effect reads the same value. */
+.focus-left img { object-position: 34% 50%; }
+.focus-right img { object-position: 68% 50%; }
+.hero__photos { --open: 1; position: absolute; inset: 0 0 0 46%; overflow: hidden; background: var(--plum); clip-path: polygon(calc(100% - 78% * var(--open)) 0, 100% 0, 100% 100%, calc(100% - 100% * var(--open)) 100%); }
+.hero__photos .wp-block-image, .hero__photos img { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+.hero__photos img { max-width: none; object-fit: cover; }
+.hero__photos .wp-block-image:not(:first-child) { opacity: 0; }
+/* Keeps the white navigation readable over any photo. */
+.hero__photos::after { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 260px; background: linear-gradient(rgb(45 6 43 / .86), rgb(45 6 43 / .62) 45%, transparent); pointer-events: none; }
+.hero__pause { position: absolute; z-index: 2; right: var(--gutter); bottom: 28px; min-height: 44px; padding: 0 18px; border: 0; background: var(--plum); color: #fff; font: 600 .875rem var(--wp--preset--font-family--montserrat); cursor: pointer; }
+.hero__pause:hover { background: var(--lime); color: var(--plum); }
+.hero__copy { position: relative; z-index: 1; width: min(100%, 52vw); }
+.hero__title { max-width: 8.7em; margin: 0 0 .42em; font-size: clamp(2.625rem, min(5.6vw, 11.5vh), 6.75rem); font-weight: 800; line-height: .98; letter-spacing: -.045em; }
 .hero__title .light { font-weight: 300; }
-.hero__lead { max-width: 29em; font-size: clamp(1.0625rem, 1.35vw, 1.3125rem); line-height: 1.5; }
+.hero__lead { max-width: 25em; font-size: clamp(1.0625rem, 1.35vw, 1.3125rem); line-height: 1.5; }
 .hero .hero__lead { margin-bottom: 1.8em; }
 .js .hero__title { visibility: hidden; animation: failsafe 0s 4s forwards; }
 .js.is-ready .hero__title { visibility: visible; animation: none; }
 @keyframes failsafe { to { visibility: visible; } }
 
 /* Intro */
-.intro { background: #fff; }
-.intro__photo { position: relative; z-index: 1; margin-top: -11vh !important; overflow: hidden; }
+.intro { background: linear-gradient(var(--plum) 40vh, #fff 0); }
+.intro__photo { position: relative; overflow: hidden; }
 .intro__photo img { width: 100%; height: clamp(420px, 96vh, 1000px); object-fit: cover; }
-.intro__copy { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 6vw, 110px); align-items: end; padding: clamp(64px, 8vw, 128px) var(--gutter) var(--section); }
+.intro__copy { background: #fff; display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 6vw, 110px); align-items: end; padding: clamp(64px, 8vw, 128px) var(--gutter) var(--section); }
 .intro h2, .membership h2, .visit h2 { color: var(--plum); }
 .intro__text { font-size: clamp(1.0625rem, 1.25vw, 1.25rem); }
 
@@ -123,22 +134,26 @@ a:hover { text-decoration-thickness: 2px; }
 @media (min-width: 900px) { .class-panel { grid-template-columns: 58fr 42fr; } .class-panel__photo { order: 2; } }
 
 .classes__stage.is-pinned { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--stage); color: var(--stage-ink); }
-.is-pinned .sculpture { z-index: 2; }
+.class-water, .is-pinned .class-panel__photo { position: absolute; inset: 0 0 0 42%; overflow: hidden; }
+.class-water, .is-pinned:not(.is-water) .class-panel__photo { clip-path: polygon(0 0, 100% 0, 100% 100%, 22% 100%) !important; }
+.class-water:not(.has-water) { visibility: hidden; }
+/* Still there for assistive technology; the canvas shows the same photo. */
+.is-water .class-panel__photo { opacity: 0; }
 .is-pinned .class-panel { position: absolute; inset: 0; background: none; color: inherit; }
-.is-pinned .class-panel__photo { position: absolute; inset: 0 0 0 58%; }
 .is-pinned .class-panel__photo img { aspect-ratio: auto; }
-.is-pinned .class-panel__copy { position: absolute; z-index: 3; left: 0; bottom: 84px; width: 66%; padding-block: 0; }
+.is-pinned .class-panel__copy { position: absolute; z-index: 3; left: 0; bottom: 84px; width: 52%; padding-block: 0; }
 .is-pinned .class-panel__copy p { max-width: 23em; }
-/* Panels share the stage's stacking order: photo, then the line, then copy. */
+/* Panels share the stage's stacking order: photo, then copy. */
 .is-pinned .class-panel { isolation: auto; z-index: auto !important; }
-.class-tabs { position: absolute; z-index: 4; left: 0; right: 42%; bottom: 0; display: flex; gap: 26px; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.class-tabs { position: absolute; z-index: 4; left: 0; right: 50%; bottom: 0; display: flex; gap: 26px; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
 .class-tabs::-webkit-scrollbar { display: none; }
 .class-tabs button { flex: none; padding: 16px 0 20px; border: 0; border-top: 3px solid transparent; background: none; color: inherit; font: 600 .875rem var(--wp--preset--font-family--montserrat); cursor: pointer; transition: border-color .3s; }
 .class-tabs button:hover { text-decoration: underline; text-underline-offset: .3em; }
 .class-tabs button[aria-current] { border-color: currentColor; font-weight: 800; }
 .class-tabs button:focus-visible { outline-offset: -4px; }
 @media (max-width: 899px) {
-  .is-pinned .class-panel__photo { inset: 0 0 56%; }
+  .class-water, .is-pinned .class-panel__photo { inset: 0 0 43%; }
+  .class-water, .is-pinned:not(.is-water) .class-panel__photo { clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%) !important; }
   .is-pinned .class-panel__copy { width: 100%; bottom: 74px; }
   .is-pinned .class-panel h3 { font-size: clamp(2.5rem, min(12.5vw, 9vh), 6rem); }
   .is-pinned .class-panel p { font-size: 1rem; margin-bottom: .6em; }
@@ -205,12 +220,10 @@ a:hover { text-decoration-thickness: 2px; }
 .landing .visit__note { margin: 0; font-size: .9375rem; }
 
 /* Join */
-.join { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(32px, 6vw, 110px); padding: clamp(72px, 8vw, 128px) var(--gutter); background: var(--lime); color: var(--plum); }
-.join__labyrinth { width: 100%; max-height: 80vh; margin: 0; overflow: visible; }
-.join__labyrinth path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.join__track { stroke: #b3c217; stroke-width: 7; }
-.join__walked { stroke: var(--plum); stroke-width: 7; stroke-dasharray: 1 1; }
-.join__walker { fill: #fff; stroke: var(--plum); stroke-width: 4; }
+.join { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: var(--lime); color: var(--plum); }
+.join__copy { padding: var(--section) var(--gutter); }
+.join__photo { position: relative; align-self: stretch; min-height: min(78vh, 760px); overflow: hidden; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
+.join__photo img { position: absolute; inset: -7% 0; width: 100%; height: 114%; max-width: none; object-fit: cover; }
 .join h2 { margin-bottom: .45em; }
 .join__copy > p { max-width: 32em; font-size: clamp(1.0625rem, 1.3vw, 1.3125rem); }
 .join .wp-block-button__link { background: var(--plum); color: #fff; }
@@ -234,13 +247,17 @@ a:hover { text-decoration-thickness: 2px; }
 .inner-page { max-width: 1320px; margin-inline: auto; padding: var(--section) var(--gutter); }
 
 @media (max-width: 899px) {
-  .hero { align-items: flex-start; padding-top: 150px; padding-bottom: 60vh; }
+  .hero { align-items: flex-start; padding-top: 140px; padding-bottom: calc(46svh + 24px); }
+  .hero__photos { inset: auto 0 0; height: 46svh; clip-path: polygon(0 calc(100% - 84% * var(--open)), 100% calc(100% - 100% * var(--open)), 100% 100%, 0 100%); }
+  .hero__photos::after { display: none; }
+  .hero__pause { right: 0; bottom: 0; }
   .hero__copy { width: 100%; }
   .intro__copy, .classes__intro, .membership, .visit, .join { grid-template-columns: minmax(0, 1fr); }
   .intro__photo img { height: 74vh; }
   .membership__facts { position: static; }
   .visit__photo { min-height: 64vw; }
-  .join__labyrinth { order: 2; max-height: 60vh; }
+  .join__photo { min-height: 86vw; clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%); }
+  .join__copy { padding-bottom: 40px; }
   .footer__top { grid-template-columns: 1fr 1fr; }
   .footer__brand { grid-column: 1 / -1; }
 }
@@ -252,5 +269,5 @@ a[href^="tel:"] { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }
-  .intro__photo { clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 100%); }
+  .intro__photo { clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%); }
 }

@@ -2,7 +2,6 @@ import './site.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { labyrinthPath, resample } from './shapes.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 const $ = (s, el = document) => el.querySelector(s);
@@ -11,62 +10,90 @@ const root = document.documentElement;
 const mm = gsap.matchMedia();
 const MOTION = '(prefers-reduced-motion: no-preference)';
 
-/** Three.js is loaded on its own so the page never waits for it. */
-const three = import('./sculpture.js');
-async function sculpture(host, state) {
+/** Three.js is loaded on its own so the page never waits for it. Without it the plain photos stay. */
+async function water(host, images) {
   try {
-    const { Sculpture } = await three;
-    return new Sculpture(host, state);
+    const { Water } = await import('./water.js');
+    return await Water.create(host, images);
   } catch (error) {
-    console.warn('3D line unavailable', error);
+    console.warn('Water effect unavailable', error);
     return null;
   }
 }
 
-function animate(s, onFrame) {
-  const tick = (time, delta) => { if (s.visible) { onFrame?.(delta / 1000); s.render(time, Math.min(delta / 1000, 0.05)); } };
-  const move = (e) => { s.pointer.x = (e.clientX / innerWidth) * 2 - 1; s.pointer.y = (e.clientY / innerHeight) * 2 - 1; };
+/** Runs the surface while it is on screen; `area` is what the pointer can touch. */
+function animate(w, area, onFrame) {
+  const tick = (time, delta) => { if (w.visible) { onFrame?.(); w.render(time, Math.min(delta / 1000, 0.05)); } };
+  const move = (e) => w.touch(e.clientX, e.clientY);
   gsap.ticker.add(tick);
-  addEventListener('pointermove', move, { passive: true });
-  return () => { gsap.ticker.remove(tick); removeEventListener('pointermove', move); s.destroy(); };
+  area.addEventListener('pointermove', move, { passive: true });
+  area.addEventListener('pointerdown', move, { passive: true });
+  return () => {
+    gsap.ticker.remove(tick);
+    area.removeEventListener('pointermove', move);
+    area.removeEventListener('pointerdown', move);
+    w.destroy();
+  };
 }
 
-/* Hero: the labyrinth draws itself, then a light keeps walking it. */
-const heroPose = (wide) => (wide
-  ? { x: 0.37, y: -0.03, size: 1.12, rx: -0.92, ry: 0, rz: 0.5 }
-  : { x: 0.1, y: -0.24, size: 1.25, rx: -0.95, ry: 0, rz: 0.4 });
-
-mm.add({ motion: MOTION, still: '(prefers-reduced-motion: reduce)', wide: '(min-width: 900px)' }, (ctx) => {
-  const { motion, wide } = ctx.conditions;
+/* Hero: real photos, each washing into the next. */
+root.classList.add('is-ready');
+mm.add(MOTION, (ctx) => {
   const hero = $('.hero');
   if (!hero) return;
-  let stop, gone = false;
-  if (motion) {
-    const title = $('.hero__title');
-    SplitText.create(title, {
-      type: 'lines', mask: 'lines', autoSplit: true, linesClass: 'line',
-      onSplit: (t) => gsap.from(t.lines, { yPercent: 105, duration: 1.1, stagger: 0.1, ease: 'power4.out' }),
-    });
-    gsap.from('.hero__lead, .hero .wp-block-buttons', { y: 24, opacity: 0, duration: 0.9, delay: 0.45, stagger: 0.12, ease: 'power3.out' });
-  }
-  root.classList.add('is-ready');
-  sculpture(hero, { ...heroPose(wide), base: '#B07ABF', shade: '#350832', draw: motion ? 0 : 1, pulse: motion ? 0 : 0.62 }).then((s) => {
-    if (!s) return;
-    if (gone) return s.destroy();
-    if (!motion) { stop = () => s.destroy(); s.render(0, 0); return; }
-    ctx.add(() => {
-      gsap.to(s.state, { draw: 1, duration: 3.4, ease: 'power2.inOut' });
-      gsap.fromTo(s.state, { pulse: 0 }, { pulse: 1.45, duration: 17, ease: 'none', repeat: -1 });
-      gsap.to(s.state, { rx: -0.25, rz: 1.25, size: '*=1.12', ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 } });
-    });
-    stop = animate(s);
+  const host = $('.hero__photos'), title = $('.hero__title'), figures = $$('img', host);
+  let stop, surface, gone = false;
+  SplitText.create(title, {
+    type: 'lines', mask: 'lines', autoSplit: true, linesClass: 'line',
+    onSplit: (t) => gsap.from(t.lines, { yPercent: 105, duration: 1.1, stagger: 0.1, ease: 'power4.out' }),
   });
-  return () => { gone = true; stop?.(); };
+  gsap.from('.hero__lead, .hero__copy .wp-block-buttons', { y: 24, opacity: 0, duration: 0.9, delay: 0.45, stagger: 0.12, ease: 'power3.out' });
+  gsap.from(host, { '--open': 0, duration: 1.5, ease: 'power4.inOut' });
+  gsap.to(host, { yPercent: 9, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+
+  const pause = document.createElement('button');
+  water(host, figures).then((w) => {
+    if (!w) return;
+    if (gone) return w.destroy();
+    surface = w;
+    stop = animate(w, hero);
+    if (figures.length < 2) return;
+    ctx.add(() => {
+      // The first photo is repeated at the end so the loop has no jump.
+      w.textures.push(w.textures[0]);
+      w.images = [...figures, figures[0]];
+      w.resize();
+      // Pausing during a change lets it finish, so a photo is never left half-washed.
+      let playing = true, moving = false;
+      const next = (delay) => gsap.to(w, {
+        position: '+=1', duration: 2.6, delay, ease: 'power1.inOut',
+        onStart: () => { moving = true; },
+        onComplete: () => {
+          moving = false;
+          w.position = Math.round(w.position) % figures.length;
+          if (playing) next(4.2);
+        },
+      });
+      pause.type = 'button';
+      pause.className = 'hero__pause';
+      pause.textContent = 'Pause photos';
+      pause.addEventListener('click', () => {
+        playing = !playing;
+        pause.textContent = playing ? 'Pause photos' : 'Play photos';
+        if (moving) return;
+        gsap.killTweensOf(w);
+        if (playing) next(0.2);
+      });
+      next(3.4);
+      hero.append(pause);
+    });
+  });
+  return () => { gone = true; surface && gsap.killTweensOf(surface); stop?.(); pause.remove(); };
 });
 
-/* Intro: the fitness floor opens from an angled slit to the full width. */
+/* Intro: the fitness floor's angled edge levels out as it fills the screen. */
 mm.add(MOTION, () => {
-  gsap.fromTo('.intro__photo', { clipPath: 'polygon(6% 14%, 94% 0%, 94% 100%, 6% 100%)' }, {
+  gsap.fromTo('.intro__photo', { clipPath: 'polygon(0% 22%, 100% 0%, 100% 100%, 0% 100%)' }, {
     clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', ease: 'none',
     scrollTrigger: { trigger: '.intro__photo', start: 'top 92%', end: 'top 8%', scrub: 0.4 },
   });
@@ -78,19 +105,18 @@ mm.add(MOTION, () => {
   }));
 });
 
-/* Classes: one line, five practices. */
+/* Classes: one body of water, five practices. */
 const LOOK = [
-  { bg: '#02809D', ink: '#FFFFFF', base: '#E4F6FA', shade: '#015266', rx: -1.0, ry: 0.15, rz: 0.22, size: 0.84, y: 0.15 },
-  { bg: '#904199', ink: '#FFFFFF', base: '#F1E4F6', shade: '#4D104A', rx: 0.25, ry: 0.55, rz: 0.42, size: 0.8, y: 0.11 },
-  { bg: '#BB2253', ink: '#FFFFFF', base: '#FFE3EB', shade: '#6E0C2B', rx: 0.1, ry: -0.6, rz: 0, size: 0.84 },
-  { bg: '#4D104A', ink: '#FFFFFF', base: '#D9C6EE', shade: '#2B0529', rx: 0.35, ry: 0.5, rz: -0.55, size: 0.84 },
-  { bg: '#C7B4E2', ink: '#4D104A', base: '#7A2C83', shade: '#3A0A38', rx: -0.85, ry: 0, rz: 0.2, size: 0.9 },
+  { bg: '#02809D', ink: '#FFFFFF' },
+  { bg: '#904199', ink: '#FFFFFF' },
+  { bg: '#BB2253', ink: '#FFFFFF' },
+  { bg: '#4D104A', ink: '#FFFFFF' },
+  { bg: '#C7B4E2', ink: '#4D104A' },
 ];
 
-mm.add({ motion: `${MOTION} and (min-height: 520px)`, wide: '(min-width: 900px)' }, (ctx) => {
-  const { motion, wide } = ctx.conditions;
+mm.add(`${MOTION} and (min-height: 520px)`, () => {
   const stage = $('.classes__stage');
-  if (!motion || !stage) return;
+  if (!stage) return;
   const panels = $$('.class-panel', stage);
   let stop, gone = false;
   stage.classList.add('is-pinned');
@@ -107,11 +133,10 @@ mm.add({ motion: `${MOTION} and (min-height: 520px)`, wide: '(min-width: 900px)'
   });
   stage.append(tabs);
 
-  const pose = (i) => ({ ...LOOK[i], x: wide ? 0.11 : 0.14, y: wide ? LOOK[i].y ?? 0.03 : 0.1, size: LOOK[i].size * (wide ? 0.92 : 0.86) });
-  const line = { ...pose(0), morph: 1 };
+  const look = { ...LOOK[0] }, photo = { position: 0 };
   const paint = () => {
-    stage.style.setProperty('--stage', line.bg);
-    stage.style.setProperty('--stage-ink', line.ink);
+    stage.style.setProperty('--stage', look.bg);
+    stage.style.setProperty('--stage-ink', look.ink);
   };
   paint();
   const STEP = 1.5;
@@ -128,7 +153,7 @@ mm.add({ motion: `${MOTION} and (min-height: 520px)`, wide: '(min-width: 900px)'
     if (!i) return;
     // Explicit from-values: a refresh part-way down the page must not re-record them.
     const at = i * STEP - 1, prev = panels[i - 1];
-    tl.fromTo(line, { ...pose(i - 1), morph: i }, { ...pose(i), morph: i + 1, duration: 1, ease: 'none', immediateRender: false }, at)
+    tl.fromTo(look, { ...LOOK[i - 1] }, { ...LOOK[i], duration: 1, ease: 'none', immediateRender: false }, at)
       .fromTo($$('.class-panel__copy > *', prev), { y: 0, opacity: 1 }, { y: -50, opacity: 0, duration: 0.35, stagger: 0.04, ease: 'power2.in', immediateRender: false }, at)
       .set(prev, { zIndex: 0 }, at)
       .set(panel, { zIndex: 1, autoAlpha: 1 }, at + 0.02)
@@ -144,6 +169,8 @@ mm.add({ motion: `${MOTION} and (min-height: 520px)`, wide: '(min-width: 900px)'
     const i = gsap.utils.clamp(0, panels.length - 1, Math.floor((tl.scrollTrigger.progress * tl.duration() + 0.5) / STEP));
     if (i === current) return;
     current = i;
+    // Played through rather than scrubbed, so scrolling can't stop part-way across a face.
+    gsap.to(photo, { position: i, duration: 1.1, ease: 'power2.inOut', overwrite: true });
     buttons.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
     buttons[i].parentElement.scrollTo({ left: buttons[i].offsetLeft - 24, behavior: 'smooth' });
   }
@@ -153,16 +180,16 @@ mm.add({ motion: `${MOTION} and (min-height: 520px)`, wide: '(min-width: 900px)'
     scrollTo({ top: st.start + ((st.end - st.start) * time) / tl.duration(), behavior: 'smooth' });
   }));
 
-  sculpture(stage, line).then((s) => {
-    if (!s) return;
-    if (gone) return s.destroy();
-    let pulse = 0;
-    stop = animate(s, (dt) => {
-      pulse = (pulse + dt * 0.16) % 1.5;
-      Object.assign(s.state, line, { pulse });
-    });
+  const surface = document.createElement('div');
+  surface.className = 'class-water';
+  stage.prepend(surface);
+  water(surface, panels.map((panel) => $('.class-panel__photo img', panel))).then((w) => {
+    if (!w) return;
+    if (gone) return w.destroy();
+    stage.classList.add('is-water');
+    stop = animate(w, stage, () => { w.position = photo.position; });
   });
-  return () => { gone = true; stop?.(); tabs.remove(); stage.classList.remove('is-pinned'); };
+  return () => { gone = true; stop?.(); surface.remove(); tabs.remove(); stage.classList.remove('is-pinned', 'is-water'); };
 });
 
 /* Membership: amenities ink in as they are read. */
@@ -172,28 +199,11 @@ mm.add(MOTION, () => {
   }));
   $$('.way__photo img').forEach((el) => gsap.fromTo(el, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.ways__panels', start: 'top bottom', end: 'bottom top', scrub: true } }));
   gsap.fromTo('.visit__photo img', { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: '.visit', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.join__photo img', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.join', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.from('.reviews .wp-block-quote', { x: 120, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.reviews__track', start: 'top 80%', once: true } });
 });
 
-/* Join: the walk ends at the centre. */
-{
-  const join = $('.join');
-  if (join) {
-    const pts = resample(labyrinthPath(100), 900);
-    const d = `M${pts.map(([x, y]) => `${x.toFixed(1)} ${(-y).toFixed(1)}`).join('L')}`;
-    join.insertAdjacentHTML('afterbegin', `<svg class="join__labyrinth" viewBox="-112 -112 224 244" aria-hidden="true"><path class="join__track" d="${d}"/><path class="join__walked" d="${d}" pathLength="1"/><circle class="join__walker" r="6" cx="0" cy="0"/></svg>`);
-    mm.add(MOTION, () => {
-      const walk = { t: 0 }, dot = $('.join__walker'), path = $('.join__walked');
-      const place = () => {
-        const [x, y] = pts[Math.round(walk.t * (pts.length - 1))];
-        dot.setAttribute('cx', x);
-        dot.setAttribute('cy', -y);
-        path.style.strokeDashoffset = 1 - walk.t;
-      };
-      place();
-      gsap.to(walk, { t: 1, ease: 'none', onUpdate: place, scrollTrigger: { trigger: join, start: 'top 75%', end: 'bottom bottom', scrub: 0.8 } });
-    });
-  }
-}
+/* Lazy photos keep the first load light; fetch the rest once idle so none arrive blank. */
+addEventListener('load', () => setTimeout(() => $$('img[loading=lazy]').forEach((img) => { img.loading = 'eager'; }), 1200));
 
 document.fonts?.ready.then(() => ScrollTrigger.refresh());

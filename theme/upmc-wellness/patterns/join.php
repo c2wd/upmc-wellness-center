@@ -25,5 +25,9 @@
 <!-- wp:paragraph {"className":"join__contact"} -->
 <p class="join__contact">Questions about membership? Call <a href="tel:7242505208">724-250-5208</a>.</p>
 <!-- /wp:paragraph --></div>
-<!-- /wp:group --></section>
+<!-- /wp:group -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"join__photo"} -->
+<figure class="wp-block-image size-full join__photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/community.webp' ) ); ?>" alt="A training group laughing and sharing a high five"/></figure>
+<!-- /wp:image --></section>
 <!-- /wp:group -->
