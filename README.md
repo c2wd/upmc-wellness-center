@@ -18,9 +18,9 @@ Every push to `main` deploys `dist/` to Pages. The preview is marked `noindex` s
 | Page | Preview | Template | Patterns |
 | --- | --- | --- | --- |
 | Homepage | `/` | `front-page.html` | no prefix |
-| Homepage alt | `/homepage-alt.html` | `homepage-alt.html` | `alt-` prefix |
+| Homepage alt | `/homepage-alt.html` | `homepage-alt.html` | `day-` prefix |
 
-Header, hero, join and footer are shared, so editing one changes both pages. In WordPress, give any page the "Homepage alt" template. To make it the real homepage, copy its contents over `front-page.html`.
+Homepage alt tells one day at the Center, 5:00 am to 9:00 pm. It has its own `day.css` and `src/day.js`; the header and footer content is shared, so editing the navigation changes both pages. In WordPress, give any page the "Homepage alt" template.
 
 ## Where things live
 

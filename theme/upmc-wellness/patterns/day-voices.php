@@ -1,7 +1,7 @@
 <?php
 /**
- * Title: Alt: one review at a time
- * Slug: upmc-wellness/alt-voices
+ * Title: Day: member reviews
+ * Slug: upmc-wellness/day-voices
  * Categories: upmc-wellness
  * Viewport Width: 1440
  */

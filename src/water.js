@@ -72,8 +72,6 @@ export class Water {
     this.host = host;
     this.images = images;
     this.position = 0;
-    this.pair = null; // [from, to] blends any two photos by `mix` instead of `position`
-    this.mix = 0;
     this.drops = Array.from({ length: DROPS }, () => new Vector4(0, 0, 0, 0));
     this.last = new Vector2(-1, -1);
     this.visible = false;
@@ -136,12 +134,12 @@ export class Water {
       if (d.z > LIFE) d.w = 0;
       rippling = true;
     });
-    const end = this.textures.length - 1, at = Math.min(Math.max(this.position, 0), end), i = this.pair ? this.pair[0] : Math.min(Math.floor(at), Math.max(end - 1, 0));
-    const p = this.pair ? this.mix : at - i, moving = p > 0 && p < 1;
+    const end = this.textures.length - 1, at = Math.min(Math.max(this.position, 0), end), i = Math.min(Math.floor(at), Math.max(end - 1, 0));
+    const p = at - i, moving = p > 0 && p < 1;
     if (!rippling && !moving && !this.dirty && at === this.drawn) return;
     this.dirty = rippling;
     this.drawn = at;
-    const u = this.uniforms, j = this.pair ? this.pair[1] : Math.min(i + 1, end);
+    const u = this.uniforms, j = Math.min(i + 1, end);
     u.uFrom.value = this.textures[i];
     u.uTo.value = this.textures[j];
     u.uFitFrom.value = this.fits[i];

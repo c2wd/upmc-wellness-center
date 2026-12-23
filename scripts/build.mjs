@@ -11,7 +11,7 @@ const serve = process.argv.includes('--serve');
 const read = (f) => fs.readFileSync(path.join(THEME, f), 'utf8');
 
 const scripts = {
-  entryPoints: ['src/main.js', 'src/site.js'],
+  entryPoints: ['src/main.js', 'src/day.js', 'src/site.js'],
   bundle: true, minify: !serve, format: 'esm', splitting: true, target: 'es2022',
   outdir: `${THEME}/assets/build`, chunkNames: 'chunk-[hash]', legalComments: 'none',
 };
@@ -71,11 +71,11 @@ async function pages() {
   fs.cpSync(`${THEME}/assets`, `${DIST}/assets`, { recursive: true });
   fs.writeFileSync(`${DIST}/.nojekyll`, '');
   fs.writeFileSync(`${DIST}/robots.txt`, 'User-agent: *\nDisallow: /\n');
-  await page('front-page', 'index', 'UPMC Wellness Center');
-  await page('homepage-alt', 'homepage-alt', 'UPMC Wellness Center (homepage alt)');
+  await page('front-page', 'index', 'UPMC Wellness Center', { bodyClass: 'has-hero', script: 'main', css: ['main'] });
+  await page('homepage-alt', 'homepage-alt', 'UPMC Wellness Center (homepage alt)', { bodyClass: 'is-day', script: 'day', css: ['main', 'day'] });
 }
 
-async function page(template, file, title) {
+async function page(template, file, title, { bodyClass, script, css }) {
   let body = await images(navigation(expand(read(`templates/${template}.html`))));
   body = body.replace(/<!-- \/?wp:[\s\S]*?-->\n?/g, '').replaceAll('href="/"', 'href="./"');
   if (/<\?php|<!-- wp:/.test(body)) throw new Error('Unrendered block or PHP left in the static page');
@@ -92,10 +92,10 @@ async function page(template, file, title) {
 <link rel="preload" href="assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js')</script>
 <style>${themeCss()}</style>
-<link rel="stylesheet" href="assets/css/main.css">
-<script type="module" src="assets/build/main.js"></script>
+${css.map((c) => `<link rel="stylesheet" href="assets/css/${c}.css">`).join('\n')}
+<script type="module" src="assets/build/${script}.js"></script>
 </head>
-<body class="has-hero">
+<body class="${bodyClass}">
 <a class="skip-link" href="#main">Skip to content</a>
 ${body.replace('<main ', '<main id="main" ')}
 </body>
