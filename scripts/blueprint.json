@@ -2,4 +2,4 @@
   "steps": [
     { "step": "activateTheme", "themeFolderName": "upmc-wellness" },
     { "step": "setSiteOptions", "options": { "blogname": "UPMC Wellness Center" } },
-    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; if ( ! get_page_by_path( 'homepage-alt' ) ) { wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Homepage alt', 'post_name' => 'homepage-alt', 'page_template' => 'homepage-alt' ) ); }" } ] }
+    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; foreach ( array( 'homepage-alt' => 'Homepage alt', 'homepage-alt-2' => 'Homepage alt 2' ) as $slug => $title ) { if ( ! get_page_by_path( $slug ) ) { wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $title, 'post_name' => $slug, 'page_template' => $slug ) ); } }" } ] }

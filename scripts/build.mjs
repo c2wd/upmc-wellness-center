@@ -1,4 +1,4 @@
-// Builds the theme's scripts, then renders both homepage templates to dist/ for GitHub Pages.
+// Builds the theme's scripts, then renders every homepage template to dist/ for GitHub Pages.
 // The theme's block markup is the only source: never edit dist/ by hand.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +11,7 @@ const serve = process.argv.includes('--serve');
 const read = (f) => fs.readFileSync(path.join(THEME, f), 'utf8');
 
 const scripts = {
-  entryPoints: ['src/main.js', 'src/day.js', 'src/site.js'],
+  entryPoints: ['src/main.js', 'src/day.js', 'src/say.js', 'src/site.js'],
   bundle: true, minify: !serve, format: 'esm', splitting: true, target: 'es2022',
   outdir: `${THEME}/assets/build`, chunkNames: 'chunk-[hash]', legalComments: 'none',
 };
@@ -73,6 +73,7 @@ async function pages() {
   fs.writeFileSync(`${DIST}/robots.txt`, 'User-agent: *\nDisallow: /\n');
   await page('front-page', 'index', 'UPMC Wellness Center', { bodyClass: 'has-hero', script: 'main', css: ['main'] });
   await page('homepage-alt', 'homepage-alt', 'UPMC Wellness Center (homepage alt)', { bodyClass: 'is-day', script: 'day', css: ['main', 'day'] });
+  await page('homepage-alt-2', 'homepage-alt-2', 'UPMC Wellness Center (homepage alt 2)', { bodyClass: 'is-say', script: 'say', css: ['main', 'say'] });
 }
 
 async function page(template, file, title, { bodyClass, script, css }) {

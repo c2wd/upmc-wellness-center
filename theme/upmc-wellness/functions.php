@@ -13,16 +13,20 @@ function upmc_wellness_asset_version( $path ) {
 	return file_exists( $file ) ? (string) filemtime( $file ) : wp_get_theme()->get( 'Version' );
 }
 
-/** The alternate homepage has its own layout, stylesheet and script. */
-function upmc_wellness_is_day() {
-	return is_page_template( 'homepage-alt' );
+/** Alternate homepages have their own layout, stylesheet and script: 'day', 'say' or none. */
+function upmc_wellness_alt() {
+	if ( is_page_template( 'homepage-alt' ) ) {
+		return 'day';
+	}
+	return is_page_template( 'homepage-alt-2' ) ? 'say' : '';
 }
 
 add_filter(
 	'body_class',
 	function ( $classes ) {
-		if ( upmc_wellness_is_day() ) {
-			$classes[] = 'is-day';
+		$alt = upmc_wellness_alt();
+		if ( $alt ) {
+			$classes[] = 'is-' . $alt;
 		} elseif ( is_front_page() ) {
 			$classes[] = 'has-hero';
 		}
@@ -34,7 +38,7 @@ add_action(
 	'after_setup_theme',
 	function () {
 		add_theme_support( 'editor-styles' );
-		add_editor_style( array( 'assets/css/main.css', 'assets/css/day.css', 'assets/css/editor.css' ) );
+		add_editor_style( array( 'assets/css/main.css', 'assets/css/day.css', 'assets/css/say.css', 'assets/css/editor.css' ) );
 	}
 );
 
@@ -49,9 +53,10 @@ add_action(
 	'wp_enqueue_scripts',
 	function () {
 		wp_enqueue_style( 'upmc-wellness', get_theme_file_uri( 'assets/css/main.css' ), array(), upmc_wellness_asset_version( 'assets/css/main.css' ) );
-		if ( upmc_wellness_is_day() ) {
-			wp_enqueue_style( 'upmc-wellness-day', get_theme_file_uri( 'assets/css/day.css' ), array( 'upmc-wellness' ), upmc_wellness_asset_version( 'assets/css/day.css' ) );
-			wp_enqueue_script_module( 'upmc-wellness-day', get_theme_file_uri( 'assets/build/day.js' ), array(), upmc_wellness_asset_version( 'assets/build/day.js' ) );
+		$alt = upmc_wellness_alt();
+		if ( $alt ) {
+			wp_enqueue_style( "upmc-wellness-$alt", get_theme_file_uri( "assets/css/$alt.css" ), array( 'upmc-wellness' ), upmc_wellness_asset_version( "assets/css/$alt.css" ) );
+			wp_enqueue_script_module( "upmc-wellness-$alt", get_theme_file_uri( "assets/build/$alt.js" ), array(), upmc_wellness_asset_version( "assets/build/$alt.js" ) );
 		} elseif ( is_front_page() ) {
 			wp_enqueue_script_module( 'upmc-wellness', get_theme_file_uri( 'assets/build/main.js' ), array(), upmc_wellness_asset_version( 'assets/build/main.js' ) );
 		} else {

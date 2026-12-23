@@ -144,6 +144,13 @@
       "postTypes": [
         "page"
       ]
+    },
+    {
+      "name": "homepage-alt-2",
+      "title": "Homepage alt 2",
+      "postTypes": [
+        "page"
+      ]
     }
   ]
 }
