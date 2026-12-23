@@ -158,6 +158,13 @@
       "postTypes": [
         "page"
       ]
+    },
+    {
+      "name": "homepage-alt-4",
+      "title": "Homepage alt 4",
+      "postTypes": [
+        "page"
+      ]
     }
   ]
 }

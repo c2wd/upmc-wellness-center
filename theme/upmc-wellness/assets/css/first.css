@@ -1,0 +1,74 @@
+/* Homepage alt 4: your first 30 days. Loaded after main.css, on that template only. */
+
+/* Opening */
+.first-hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px clamp(32px, 6vw, 120px); align-items: end; min-height: 76svh; padding: clamp(120px, 16vh, 170px) var(--gutter) clamp(56px, 9vh, 110px); background: var(--lime); color: var(--plum); }
+.first-hero h1 { grid-column: 1 / -1; max-width: 10em; margin: 0; font: 800 clamp(3.25rem, 9.2vw, 10rem)/.9 var(--display); letter-spacing: -.05em; text-wrap: balance; }
+.first-hero__text p { max-width: 26em; margin: 0 0 1.6em; font-size: clamp(1.0625rem, 1.35vw, 1.3125rem); line-height: 1.5; }
+.first-hero .wp-block-button__link { background: var(--plum); color: #fff; }
+.first-hero .wp-block-button__link:hover { background: #fff; color: var(--plum); }
+@media (max-width: 899px) { .first-hero { grid-template-columns: minmax(0, 1fr); } }
+
+/* Calendar */
+.first-plan { padding: var(--section) var(--gutter); background: #fff; color: var(--plum); }
+.landing .first-plan h2 { margin-bottom: clamp(40px, 5vw, 72px); }
+.first-plan__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px clamp(32px, 5vw, 96px); align-items: start; }
+.first-cal { display: grid; gap: clamp(28px, 3.4vw, 48px); min-width: 0; }
+.first-legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0; font-size: .9375rem; font-weight: 600; }
+.first-chip { display: inline-flex; align-items: center; gap: 8px; }
+.first-chip::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--c); }
+.first-week h3 { margin: 0 0 14px; font: 800 clamp(1.125rem, 1.4vw, 1.375rem)/1.2 var(--display); letter-spacing: -.01em; }
+.first-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(6px, .9vw, 12px); }
+.first-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--c); color: var(--on, #fff); font: 800 clamp(.9375rem, 1.5vw, 1.375rem)/1 var(--display); cursor: pointer; transition: transform .25s var(--out), box-shadow .25s; }
+.first-day span { pointer-events: none; }
+.first-day:hover { transform: scale(1.08); }
+.first-day[aria-pressed=true] { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--plum); }
+.first-day:focus-visible { outline: 3px solid var(--plum); outline-offset: 5px; }
+.first-day--move { --c: var(--plum); }
+.first-day--swim { --c: var(--wp--preset--color--teal); }
+.first-day--recover { --c: var(--lavender); --on: var(--plum); }
+.first-day--eat { --c: var(--lime); --on: var(--plum); }
+.first-day--play { --c: var(--wp--preset--color--berry); }
+
+/* The chosen day */
+.first-panel { position: sticky; top: 130px; min-width: 0; }
+.landing .first-panel__day { margin: 0 0 18px; font-size: .875rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--wp--preset--color--orchid); }
+.first-card { display: grid; gap: 20px; }
+.first-card h3 { margin: 0; font: 800 clamp(2.5rem, 4.4vw, 4.75rem)/.95 var(--display); letter-spacing: -.04em; }
+.landing .first-card p { max-width: 28em; margin: 0; font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); line-height: 1.5; }
+.first-card__photo { margin: 0; overflow: hidden; }
+.first-card__photo img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); }
+.first-card__link { font-weight: 800; color: var(--plum); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+/* With scripting on, one card shows at a time. Without it, all five stack. */
+.js .first-card { display: none; }
+.js .first-card.is-on { display: grid; animation: first-in .5s var(--out); }
+@keyframes first-in { from { opacity: 0; transform: translateY(14px); } }
+@media (max-width: 899px) {
+  .first-plan__grid { grid-template-columns: minmax(0, 1fr); }
+  .first-panel { position: static; }
+  .first-days { gap: 6px; }
+}
+
+/* Hours */
+.first-hours { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(28px, 6vw, 110px); align-items: start; padding: var(--section) var(--gutter); background: var(--lavender); color: var(--plum); }
+.first-hours .hours { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+.landing .first-hours p { font-size: 1.0625rem; }
+.first-hours .hours :is(th, td) { border-color: rgb(77 16 74 / .3); }
+.first-hours .hours .is-today { background: var(--plum); color: #fff; }
+.landing .first-hours__note { margin: 0 !important; font-size: .9375rem !important; }
+@media (max-width: 899px) { .first-hours { grid-template-columns: minmax(0, 1fr); } .first-hours .hours { grid-column: 1; grid-row: auto; } }
+
+/* Voices */
+.first-voices { padding: var(--section) var(--gutter); background: #fff; color: var(--plum); }
+.landing .first-voices h2 { margin-bottom: clamp(40px, 5vw, 72px); }
+.first-voices .wp-block-quote { margin: 0; padding: clamp(24px, 2.6vw, 40px) 0; border: 0; border-top: 1px solid var(--plum); }
+.landing .first-voices .wp-block-quote p { max-width: 36em; margin: 0; font-size: clamp(1.25rem, 2vw, 2rem); font-weight: 600; line-height: 1.3; letter-spacing: -.02em; }
+.first-voices cite { display: block; margin-top: 14px; font: 400 clamp(2.25rem, 3.2vw, 3.25rem)/1 var(--wp--preset--font-family--square-peg); font-style: normal; color: var(--wp--preset--color--orchid); }
+
+/* Closing */
+.first-ready { padding: clamp(96px, 12vw, 180px) var(--gutter); background: var(--plum); color: #fff; }
+.landing .first-ready h2 { max-width: none; font-size: clamp(3rem, 9vw, 10rem); }
+.landing .first-ready p { max-width: 32em; margin: 28px 0 36px; font-size: 1.125rem; }
+.first-ready .wp-block-button__link { background: var(--lime); color: var(--plum); }
+.first-ready .wp-block-button__link:hover { background: #fff; color: var(--plum); }
+
+@media (prefers-reduced-motion: reduce) { .js .first-card.is-on { animation: none; } .first-day { transition: none; } }

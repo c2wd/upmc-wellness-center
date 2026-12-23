@@ -13,7 +13,7 @@ A WordPress block theme (full site editing, core Gutenberg blocks only) that als
 
 Every push to `main` deploys `dist/` to Pages. The preview is marked `noindex` so it does not compete with the live site.
 
-## Four homepages
+## Five homepages
 
 | Page | Preview | Template | Patterns |
 | --- | --- | --- | --- |
@@ -21,6 +21,7 @@ Every push to `main` deploys `dist/` to Pages. The preview is marked `noindex` s
 | Homepage alt | `/homepage-alt.html` | `homepage-alt.html` | `day-` prefix |
 | Homepage alt 2 | `/homepage-alt-2.html` | `homepage-alt-2.html` | `say-` prefix |
 | Homepage alt 3 | `/homepage-alt-3.html` | `homepage-alt-3.html` | `tour-` prefix |
+| Homepage alt 4 | `/homepage-alt-4.html` | `homepage-alt-4.html` | `first-` prefix |
 
 Homepage alt tells one day at the Center, 5:00 am to 9:00 pm. It has its own `day.css` and `src/day.js`. Homepage alt 2 is a sentence visitors complete ("I want to swim with my kids"), with `say.css`, `src/say.js` and `src/ink.js`. Its choices are read from the lists in the `say-wants` and `say-membership` patterns and the hours table, so edit those to change the options. The header and footer content is shared, so editing the navigation changes every page. In WordPress, give any page the "Homepage alt" or "Homepage alt 2" template.
 
