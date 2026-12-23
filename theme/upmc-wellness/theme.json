@@ -151,6 +151,13 @@
       "postTypes": [
         "page"
       ]
+    },
+    {
+      "name": "homepage-alt-3",
+      "title": "Homepage alt 3",
+      "postTypes": [
+        "page"
+      ]
     }
   ]
 }

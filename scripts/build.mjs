@@ -11,7 +11,7 @@ const serve = process.argv.includes('--serve');
 const read = (f) => fs.readFileSync(path.join(THEME, f), 'utf8');
 
 const scripts = {
-  entryPoints: ['src/main.js', 'src/day.js', 'src/say.js', 'src/site.js'],
+  entryPoints: ['src/main.js', 'src/day.js', 'src/say.js', 'src/tour.js', 'src/site.js'],
   bundle: true, minify: !serve, format: 'esm', splitting: true, target: 'es2022',
   outdir: `${THEME}/assets/build`, chunkNames: 'chunk-[hash]', legalComments: 'none',
 };
@@ -74,6 +74,7 @@ async function pages() {
   await page('front-page', 'index', 'UPMC Wellness Center', { bodyClass: 'has-hero', script: 'main', css: ['main'] });
   await page('homepage-alt', 'homepage-alt', 'UPMC Wellness Center (homepage alt)', { bodyClass: 'is-day', script: 'day', css: ['main', 'day'] });
   await page('homepage-alt-2', 'homepage-alt-2', 'UPMC Wellness Center (homepage alt 2)', { bodyClass: 'is-say', script: 'say', css: ['main', 'say'] });
+  await page('homepage-alt-3', 'homepage-alt-3', 'UPMC Wellness Center (homepage alt 3)', { bodyClass: 'is-tour', script: 'tour', css: ['main', 'tour'] });
 }
 
 async function page(template, file, title, { bodyClass, script, css }) {

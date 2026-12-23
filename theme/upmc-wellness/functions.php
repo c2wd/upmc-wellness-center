@@ -18,7 +18,10 @@ function upmc_wellness_alt() {
 	if ( is_page_template( 'homepage-alt' ) ) {
 		return 'day';
 	}
-	return is_page_template( 'homepage-alt-2' ) ? 'say' : '';
+	if ( is_page_template( 'homepage-alt-2' ) ) {
+		return 'say';
+	}
+	return is_page_template( 'homepage-alt-3' ) ? 'tour' : '';
 }
 
 add_filter(
@@ -38,7 +41,7 @@ add_action(
 	'after_setup_theme',
 	function () {
 		add_theme_support( 'editor-styles' );
-		add_editor_style( array( 'assets/css/main.css', 'assets/css/day.css', 'assets/css/say.css', 'assets/css/editor.css' ) );
+		add_editor_style( array( 'assets/css/main.css', 'assets/css/day.css', 'assets/css/say.css', 'assets/css/tour.css', 'assets/css/editor.css' ) );
 	}
 );
 
