@@ -1,4 +1,4 @@
-// Builds the theme's scripts, then renders the front-page template to dist/ for GitHub Pages.
+// Builds the theme's scripts, then renders both homepage templates to dist/ for GitHub Pages.
 // The theme's block markup is the only source: never edit dist/ by hand.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,21 +65,26 @@ function themeCss() {
   return `${faces.join('\n')}\n:root{${vars.join(';')}}\nbody{margin:0;background:${styles.color.background};color:${styles.color.text};font-family:${styles.typography.fontFamily};font-size:${styles.typography.fontSize};line-height:${styles.typography.lineHeight}}`;
 }
 
-async function page() {
-  let body = await images(navigation(expand(read('templates/front-page.html'))));
-  body = body.replace(/<!-- \/?wp:[\s\S]*?-->\n?/g, '').replaceAll('href="/"', 'href="./"');
-  if (/<\?php|<!-- wp:/.test(body)) throw new Error('Unrendered block or PHP left in the static page');
+async function pages() {
   // While serving, files are overwritten in place: Windows can refuse to remove a folder in use.
   if (!serve) fs.rmSync(DIST, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   fs.cpSync(`${THEME}/assets`, `${DIST}/assets`, { recursive: true });
   fs.writeFileSync(`${DIST}/.nojekyll`, '');
   fs.writeFileSync(`${DIST}/robots.txt`, 'User-agent: *\nDisallow: /\n');
-  fs.writeFileSync(`${DIST}/index.html`, `<!doctype html>
+  await page('front-page', 'index', 'UPMC Wellness Center');
+  await page('homepage-alt', 'homepage-alt', 'UPMC Wellness Center (homepage alt)');
+}
+
+async function page(template, file, title) {
+  let body = await images(navigation(expand(read(`templates/${template}.html`))));
+  body = body.replace(/<!-- \/?wp:[\s\S]*?-->\n?/g, '').replaceAll('href="/"', 'href="./"');
+  if (/<\?php|<!-- wp:/.test(body)) throw new Error('Unrendered block or PHP left in the static page');
+  fs.writeFileSync(`${DIST}/${file}.html`, `<!doctype html>
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UPMC Wellness Center</title>
+<title>${title}</title>
 <meta name="description" content="The UPMC Wellness Center in Washington, PA, offers fitness, nutrition, group exercise, yoga, swimming, family programs, coaching and spa.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#4D104A">
@@ -90,7 +95,7 @@ async function page() {
 <link rel="stylesheet" href="assets/css/main.css">
 <script type="module" src="assets/build/main.js"></script>
 </head>
-<body class="home">
+<body class="has-hero">
 <a class="skip-link" href="#main">Skip to content</a>
 ${body.replace('<main ', '<main id="main" ')}
 </body>
@@ -100,15 +105,15 @@ ${body.replace('<main ', '<main id="main" ')}
 
 fs.rmSync(`${THEME}/assets/build`, { recursive: true, force: true });
 await esbuild.build(scripts);
-await page();
+await pages();
 console.log('Built dist/');
 
 if (serve) {
-  const jsWatch = await esbuild.context({ ...scripts, plugins: [{ name: 'page', setup: (b) => b.onEnd(() => page()) }] });
+  const jsWatch = await esbuild.context({ ...scripts, plugins: [{ name: 'page', setup: (b) => b.onEnd(() => pages()) }] });
   await jsWatch.watch();
   let t;
   fs.watch(THEME, { recursive: true }, (_, f) => {
-    if (f && !f.includes('build')) { clearTimeout(t); t = setTimeout(() => page().then(() => console.log('Rebuilt'), console.error), 80); }
+    if (f && !f.includes('build')) { clearTimeout(t); t = setTimeout(() => pages().then(() => console.log('Rebuilt'), console.error), 80); }
   });
   const { port } = await (await esbuild.context({})).serve({ servedir: DIST, port: Number(process.env.PORT) || 4173 });
   console.log(`http://localhost:${port}`);

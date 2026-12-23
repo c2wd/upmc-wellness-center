@@ -136,5 +136,14 @@
       "title": "Footer",
       "area": "footer"
     }
+  ],
+  "customTemplates": [
+    {
+      "name": "homepage-alt",
+      "title": "Homepage alt",
+      "postTypes": [
+        "page"
+      ]
+    }
   ]
 }

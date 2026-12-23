@@ -13,6 +13,15 @@ A WordPress block theme (full site editing, core Gutenberg blocks only) that als
 
 Every push to `main` deploys `dist/` to Pages. The preview is marked `noindex` so it does not compete with the live site.
 
+## Two homepages
+
+| Page | Preview | Template | Patterns |
+| --- | --- | --- | --- |
+| Homepage | `/` | `front-page.html` | no prefix |
+| Homepage alt | `/homepage-alt.html` | `homepage-alt.html` | `alt-` prefix |
+
+Header, hero, join and footer are shared, so editing one changes both pages. In WordPress, give any page the "Homepage alt" template. To make it the real homepage, copy its contents over `front-page.html`.
+
 ## Where things live
 
 - `theme/upmc-wellness/patterns/`: one pattern per page section. Edit copy and images here.
@@ -20,7 +29,7 @@ Every push to `main` deploys `dist/` to Pages. The preview is marked `noindex` s
 - `theme/upmc-wellness/theme.json`: brand colors and fonts.
 - `theme/upmc-wellness/assets/css/main.css`: all styles.
 - `src/`: scripts. `water.js` is the Three.js photo effect, `main.js` the GSAP timelines, `site.js` the header and opening hours.
-- `scripts/build.mjs`: bundles scripts and renders the front-page template to static HTML. It supports static core blocks plus navigation, patterns and template parts; another dynamic block needs a renderer there.
+- `scripts/build.mjs`: bundles scripts and renders both homepage templates to static HTML. It supports static core blocks plus navigation, patterns and template parts; another dynamic block needs a renderer there.
 
 ## Behavior to know about
 

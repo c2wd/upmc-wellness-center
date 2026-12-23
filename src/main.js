@@ -93,11 +93,13 @@ mm.add(MOTION, (ctx) => {
 
 /* Intro: the fitness floor's angled edge levels out as it fills the screen. */
 mm.add(MOTION, () => {
-  gsap.fromTo('.intro__photo', { clipPath: 'polygon(0% 22%, 100% 0%, 100% 100%, 0% 100%)' }, {
-    clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', ease: 'none',
-    scrollTrigger: { trigger: '.intro__photo', start: 'top 92%', end: 'top 8%', scrub: 0.4 },
-  });
-  gsap.fromTo('.intro__photo img', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.intro__photo', start: 'top bottom', end: 'bottom 40%', scrub: 0.4 } });
+  if ($('.intro__photo')) {
+    gsap.fromTo('.intro__photo', { clipPath: 'polygon(0% 22%, 100% 0%, 100% 100%, 0% 100%)' }, {
+      clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', ease: 'none',
+      scrollTrigger: { trigger: '.intro__photo', start: 'top 92%', end: 'top 8%', scrub: 0.4 },
+    });
+    gsap.fromTo('.intro__photo img', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.intro__photo', start: 'top bottom', end: 'bottom 40%', scrub: 0.4 } });
+  }
 
   $$('.landing h2').forEach((el) => SplitText.create(el, {
     type: 'lines', mask: 'lines', autoSplit: true, linesClass: 'line',
@@ -198,9 +200,89 @@ mm.add(MOTION, () => {
     '--ink-in': '100%', ease: 'none', scrollTrigger: { trigger: li, start: 'top 82%', end: 'top 52%', scrub: 0.3 },
   }));
   $$('.way__photo img').forEach((el) => gsap.fromTo(el, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.ways__panels', start: 'top bottom', end: 'bottom top', scrub: true } }));
-  gsap.fromTo('.visit__photo img', { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: '.visit', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.fromTo('.join__photo img', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.join', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.from('.reviews .wp-block-quote', { x: 120, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.reviews__track', start: 'top 80%', once: true } });
+  $$('.visit__photo img, .join__photo img, .service__photo img').forEach((el) => gsap.fromTo(el, { yPercent: -6 }, {
+    yPercent: 6, ease: 'none', scrollTrigger: { trigger: el.closest('figure'), start: 'top bottom', end: 'bottom top', scrub: true },
+  }));
+  if ($('.reviews')) gsap.from('.reviews .wp-block-quote', { x: 120, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.reviews__track', start: 'top 80%', once: true } });
+});
+
+/* Alt: class index. Pointing at or tabbing to a class washes its photo in. */
+mm.add('(min-width: 900px)', () => {
+  const list = $('.class-index__list');
+  if (!list) return;
+  const rows = $$('.class-row', list), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const events = new AbortController();
+  let stop, surface, shown = 0, wanted = 0, busy = false, gone = false;
+  const wash = () => {
+    if (!surface || busy || shown === wanted) return;
+    busy = true;
+    surface.pair = [shown, wanted];
+    // Always finishes, then moves on to the latest choice, so quick pointing never jumps.
+    gsap.fromTo(surface, { mix: 0 }, { mix: 1, duration: 0.8, ease: 'power2.inOut', onComplete: () => { busy = false; shown = surface.pair[1]; wash(); } });
+  };
+  const pick = (i) => {
+    wanted = i;
+    rows.forEach((row, k) => row.classList.toggle('is-active', k === i));
+    wash();
+  };
+  rows.forEach((row, i) => ['pointerenter', 'focusin'].forEach((type) => row.addEventListener(type, () => pick(i), { signal: events.signal })));
+  pick(0);
+  const host = document.createElement('div');
+  host.className = 'class-index__water';
+  if (!still) {
+    list.append(host);
+    water(host, rows.map((row) => $('img', row))).then((w) => {
+      if (!w) return;
+      if (gone) return w.destroy();
+      surface = w;
+      stop = animate(w, host);
+      wash();
+    });
+  }
+  return () => {
+    gone = true;
+    events.abort();
+    if (surface) gsap.killTweensOf(surface);
+    stop?.();
+    host.remove();
+    rows.forEach((row) => row.classList.remove('is-active'));
+  };
+});
+
+/* Alt: one review at a time, chosen by name. */
+{
+  const box = $('.voices__quotes');
+  if (box) {
+    const quotes = $$('.wp-block-quote', box), names = document.createElement('div');
+    names.className = 'voices__names';
+    names.setAttribute('role', 'group');
+    names.setAttribute('aria-label', 'Choose a review');
+    const show = (i) => {
+      quotes.forEach((q, k) => q.classList.toggle('is-shown', k === i));
+      [...names.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    };
+    quotes.forEach((q, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = $('cite', q).textContent;
+      b.addEventListener('click', () => show(i));
+      names.append(b);
+    });
+    box.classList.add('is-single');
+    box.after(names);
+    show(0);
+  }
+}
+
+/* Alt: numbers count up once, and amenity groups arrive together. */
+mm.add(MOTION, () => {
+  $$('.about__facts strong').forEach((el) => {
+    const [, end, tail] = el.textContent.match(/^(\d+)(.*)$/) ?? [];
+    if (!end) return;
+    const n = { v: 0 };
+    gsap.to(n, { v: +end, duration: 1.3, ease: 'power3.out', onUpdate: () => { el.textContent = Math.round(n.v) + tail; }, scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+  });
+  if ($('.amenities')) gsap.from('.amenity', { y: 50, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.amenities__groups', start: 'top 82%', once: true } });
 });
 
 /* Lazy photos keep the first load light; fetch the rest once idle so none arrive blank. */
