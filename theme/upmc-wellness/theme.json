@@ -1,0 +1,140 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "720px",
+      "wideSize": "1320px"
+    },
+    "color": {
+      "defaultPalette": false,
+      "defaultGradients": false,
+      "defaultDuotone": false,
+      "palette": [
+        {
+          "slug": "plum",
+          "name": "Plum",
+          "color": "#4D104A"
+        },
+        {
+          "slug": "lime",
+          "name": "Lime",
+          "color": "#CDDC29"
+        },
+        {
+          "slug": "lavender",
+          "name": "Lavender",
+          "color": "#C7B4E2"
+        },
+        {
+          "slug": "orchid",
+          "name": "Orchid",
+          "color": "#904199"
+        },
+        {
+          "slug": "teal",
+          "name": "Teal",
+          "color": "#02809D"
+        },
+        {
+          "slug": "berry",
+          "name": "Berry",
+          "color": "#BB2253"
+        },
+        {
+          "slug": "ink",
+          "name": "Ink",
+          "color": "#363533"
+        },
+        {
+          "slug": "mist",
+          "name": "Mist",
+          "color": "#EFEFEF"
+        },
+        {
+          "slug": "white",
+          "name": "White",
+          "color": "#FFFFFF"
+        }
+      ]
+    },
+    "spacing": {
+      "blockGap": null
+    },
+    "typography": {
+      "fluid": true,
+      "fontFamilies": [
+        {
+          "name": "Montserrat",
+          "slug": "montserrat",
+          "fontFamily": "Montserrat, \"Helvetica Neue\", Arial, sans-serif",
+          "fontFace": [
+            {
+              "fontFamily": "Montserrat",
+              "fontStyle": "normal",
+              "fontWeight": "100 900",
+              "src": [
+                "file:./assets/fonts/montserrat-latin-wght-normal.woff2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Archivo",
+          "slug": "archivo",
+          "fontFamily": "Archivo, \"Arial Black\", Arial, sans-serif",
+          "fontFace": [
+            {
+              "fontFamily": "Archivo",
+              "fontStyle": "normal",
+              "fontWeight": "100 900",
+              "fontStretch": "62% 125%",
+              "src": [
+                "file:./assets/fonts/archivo-latin-wdth-normal.woff2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Square Peg",
+          "slug": "square-peg",
+          "fontFamily": "\"Square Peg\", \"Segoe Script\", cursive",
+          "fontFace": [
+            {
+              "fontFamily": "Square Peg",
+              "fontStyle": "normal",
+              "fontWeight": "400",
+              "src": [
+                "file:./assets/fonts/square-peg-latin-400-normal.woff2"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var(--wp--preset--color--white)",
+      "text": "var(--wp--preset--color--ink)"
+    },
+    "typography": {
+      "fontFamily": "var(--wp--preset--font-family--montserrat)",
+      "fontSize": "1.0625rem",
+      "lineHeight": "1.6"
+    }
+  },
+  "templateParts": [
+    {
+      "name": "header",
+      "title": "Header",
+      "area": "header"
+    },
+    {
+      "name": "footer",
+      "title": "Footer",
+      "area": "footer"
+    }
+  ]
+}

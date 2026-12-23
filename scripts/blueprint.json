@@ -1,0 +1,4 @@
+{ "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "steps": [
+    { "step": "activateTheme", "themeFolderName": "upmc-wellness" },
+    { "step": "setSiteOptions", "options": { "blogname": "UPMC Wellness Center" } } ] }
